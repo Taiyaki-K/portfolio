@@ -1,0 +1,69 @@
+﻿title: Default
+tags: 
+---
+DefaultNodeが呼ばれました。
+===
+
+title: Start
+tags: 
+---
+// 初期フェーズを設定
+<<story_set_phase Prologue>>
+
+// プレイヤーを1年A組の特定のスポット(Desk_A)にワープさせる
+<<location_warp_spot F1_S_Class_1D LeftWindow>>
+Player: 今日も朝が来たな……。少し眠い……。
+
+<<npc_override_placement Saki F1_S_Class_1D BackDoor Default>>
+<<character_walk Saki up>>
+<<wait 0.4>>
+<<character_walk Saki right>>
+<<wait 0.4>>
+<<character_walk Saki up>>
+<<wait 0.2>>
+<<character_stop Saki>>
+<<character_set_dir Player down>>
+
+Saki: おはよー！
+
+// 選択肢のテスト
+-> おはよう、咲。
+    Saki: うん、おはよう！今日もいい天気だね！
+-> ふぁあ……眠い……。
+    <<character_acting Player Test1>> // 伸びをしているイメージ
+    Saki: もう、しゃきっとしなよ！
+
+<<story_set_flag Prologue/HasMetSaki true>>
+
+Saki: それより聞いてよ！今朝、美術室で「ちょっとした事件」があったみたい！
+Player: 事件……？
+Saki: 美術部の響子先輩が困ってたみたい。行ってみよう！
+
+<<npc_override_placement Saki F1_E_Club_Art SakiPos Kyoko_Event>>
+<<npc_override_placement Kyoko F1_E_Club_Art KyokoPos Kyoko_Event>>
+===
+
+
+title: Kyoko_Event
+tags: 
+---
+<<character_set_dir Saki left>>
+<<character_set_dir Kyoko right>>
+
+Kyoko: あら、あなたたち……。
+
+// 組み込み関数のテスト（フラグが立っているかチェック）
+<<if story_check_flag("Prologue/HasMetSaki")>>
+    Player: 咲から聞いたんですが、何かあったんですか？
+    Kyoko: ええ……実は、昨日買ったばかりの高級な絵の具セットがなくなってしまったのよ。
+<<else>>
+    // 万が一フラグがない場合の分岐
+    Kyoko: ちょうどよかったわ。実は絵の具がなくなってしまって、困っていたの。
+<<endif>>
+
+Player: それは大変ですね……！俺たちも探してみます。
+Kyoko: 本当？ありがとう、助かるわ。
+
+Player: さて、どこから探そうかな……。
+<<story_set_flag Prologue/SearchingForPaints true>>
+===
