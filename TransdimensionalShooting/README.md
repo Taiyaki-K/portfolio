@@ -4,6 +4,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | **制作時期** | 2025年10月 ～ 2025年11月（大学1年次） |
+| **動画URL** | [YouTubeでプレイ動画を見る](https://youtu.be/9KoJVKyl7kE) |
 | **プレイURL** | [unityroomでプレイする](https://unityroom.com/games/transdimensional_shooting) |
 | **開発体制** | プログラマ1名、3Dデザイナー1名、サウンド1名 |
 | **担当領域** | 全プログラム実装、ゲームデザイン |
