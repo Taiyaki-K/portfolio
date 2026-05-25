@@ -3,7 +3,7 @@ using Sirenix.OdinInspector;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace RECO.Test
+namespace RECO.DevTools
 {
     public class PointGizmo : MonoBehaviour
     {

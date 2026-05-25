@@ -55,14 +55,14 @@ namespace RECO.MainGameApp
             Debug.Log($"[GameLifecycleManager] GameBootを実行します。");
             Debug.Log($"   > State:    {_settings.StartState}");
             Debug.Log($"   > Location: {_settings.StartLocation}");
-            Debug.Log($"   > Position: {_settings.startSpawnPosition}");
+            Debug.Log($"   > Position: {_settings.StartSpawnPosition}");
 
 
             // 場所を決める
             _locationModel.SetLocation(_settings.StartLocation);
 
             // プレイヤーの位置調整
-            _playerMovementModel.Warp(_settings.startSpawnPosition, Vector2.down);
+            _playerMovementModel.Warp(_settings.StartSpawnPosition, Vector2.down);
 
             // 最後にゲームステートを遷移させて、各システムを稼働させる
             _gameStateModel.ResetState(_settings.StartState);

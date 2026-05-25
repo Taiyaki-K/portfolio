@@ -58,6 +58,17 @@ namespace RECO.Menu
         }
 
         /// <summary>
+        /// メニューを全て閉じ、同時にGameState変更のトリガーとなる完了イベントを鳴らす
+        /// </summary>
+        public void RequestCloseAll()
+        {
+            _menuStack.Clear();
+            _currentMenu.Value = MenuType.None;
+            // これを鳴らすことで、MenuSynchronizerが自動でGameStateを戻す
+            _onBackOutOfAllMenus.OnNext(R3.Unit.Default);
+        }
+
+        /// <summary>
         /// 新しい画面を上に乗せる
         /// </summary>
         public void Push(MenuType type)

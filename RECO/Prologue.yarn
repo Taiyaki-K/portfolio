@@ -18,9 +18,9 @@ Player: 今日も朝が来たな……。少し眠い……。
 <<character_walk Saki up>>
 <<wait 0.4>>
 <<character_walk Saki right>>
-<<wait 0.4>>
+<<wait 0.386>>
 <<character_walk Saki up>>
-<<wait 0.2>>
+<<wait 0.17>>
 <<character_stop Saki>>
 <<character_set_dir Player down>>
 
@@ -47,23 +47,42 @@ Saki: 美術部の響子先輩が困ってたみたい。行ってみよう！
 title: Kyoko_Event
 tags: 
 ---
-<<character_set_dir Saki left>>
-<<character_set_dir Kyoko right>>
-
-Kyoko: あら、あなたたち……。
-
-// 組み込み関数のテスト（フラグが立っているかチェック）
-<<if story_check_flag("Prologue/HasMetSaki")>>
-    Player: 咲から聞いたんですが、何かあったんですか？
-    Kyoko: ええ……実は、昨日買ったばかりの高級な絵の具セットがなくなってしまったのよ。
+<<if !story_check_flag("Prologue/HasPaint")>>
+    Kyoko: あら、あなたたち……。
+    <<if story_check_flag("Prologue/HasMetSaki")>>
+        Player: 咲から聞いたんですが、何かあったんですか？
+        Kyoko: ええ……実は、昨日買ったばかりの高級な絵の具セットがなくなってしまったのよ。
+    <<else>>
+        // 万が一フラグがない場合の分岐
+        Kyoko: ちょうどよかったわ。実は絵の具がなくなってしまって、困っていたの。
+    <<endif>>
+    Player: それは大変ですね……！俺たちも探してみます。
+    Kyoko: 本当？ありがとう、助かるわ。
+    Player: さて、どこから探そうかな……。
+    <<story_set_flag Prologue/SearchingForPaints true>>
 <<else>>
-    // 万が一フラグがない場合の分岐
-    Kyoko: ちょうどよかったわ。実は絵の具がなくなってしまって、困っていたの。
+    Player: 先輩！絵の具、見つけてきました！
+    Kyoko: 本当？わぁ……。これで絵が描けるわ。
+    Kyoko: 本当にありがとう。
+    Saki: なかなかやるじゃん、見直したよ！
+    <<npc_clear_override Saki>>
+    <<npc_clear_override Kyoko>>
+    <<story_set_flag Prologue/StaffroomEvent true>>
 <<endif>>
+===
 
-Player: それは大変ですね……！俺たちも探してみます。
-Kyoko: 本当？ありがとう、助かるわ。
+title: FindPaint
+tags: 
+---
+絵の具を入手した。
+===
 
-Player: さて、どこから探そうかな……。
-<<story_set_flag Prologue/SearchingForPaints true>>
+// OverrideScenerioEventの確認
+title: Staffroom_Event
+tags: 
+---
+Saki: 誰もいない職員室って、こんな感じなんだね。
+Nene: ねー。
+Saki: そろそろ教室に戻りましょう。
+<<story_set_flag Prologue/StaffroomEvent false>>
 ===

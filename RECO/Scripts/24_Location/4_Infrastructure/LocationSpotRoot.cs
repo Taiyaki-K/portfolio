@@ -24,6 +24,11 @@ namespace RECO.Location
         [AutoLocationSetup]
         [SerializeField, ReadOnly] private LocationType _myLocation;
 
+        [Title("Default Settings")]
+        [Tooltip("FastTravel等で出現するデフォルトの位置。下のリストのSpotNameから選択します。")]
+        [ValueDropdown("@LocationSpotHelper.GetSpotsForLocation(_myLocation)")]
+        [SerializeField] private string _defaultSpawnSpotName;
+
         [Tooltip("下のボタンで子オブジェクトを自動収集できます")]
         [TableList(AlwaysExpanded = true, ShowIndexLabels = true)]
         [SerializeField, ReadOnly] private List<LocationSpot> _spawnPoints = new();
@@ -33,6 +38,29 @@ namespace RECO.Location
         // ==========================================
         public LocationType LocationType => _myLocation;
         public IReadOnlyList<LocationSpot> SpawnPoints => _spawnPoints;
+        public Transform DefaultSpawnPoint // FastTravelなどで使用するデフォルトのスポーンポイント
+        {
+            get
+            {
+                // 1. 文字列が未設定の場合
+                if (string.IsNullOrEmpty(_defaultSpawnSpotName))
+                {
+                    Debug.LogError($"[{_myLocation}] DefaultSpawnSpotName が設定されていません。一度LocationSpotRootを確認してください。");
+                    return this.transform;
+                }
+
+                var point = _spawnPoints.FirstOrDefault(p => p.SpotName == _defaultSpawnSpotName);
+
+                // 2. 見つからなかった、または Anchor が null だった場合
+                if (point.Anchor == null)
+                {
+                    Debug.LogError($"[{_myLocation}] 指定された DefaultSpawnSpotName ('{_defaultSpawnSpotName}') が見つからないか、座標(Anchor)が失われています。");
+                    return this.transform;
+                }
+
+                return point.Anchor;
+            }
+        }
 
         // ==========================================
         // メソッド (Methods)
@@ -65,9 +93,8 @@ namespace RECO.Location
             // ---実際の処理---
             _spawnPoints.Clear();
 
-            // 自分自身を含む、すべての子Transformを取得（非アクティブなものも含む）
+            // 1.自分自身を含む、すべての子Transformを取得（非アクティブなものも含む）
             var allTransforms = GetComponentsInChildren<Transform>(true);
-
             foreach (var t in allTransforms)
             {
                 // 自分自身（Rootオブジェクト）はSpotとして登録しない
@@ -77,6 +104,17 @@ namespace RECO.Location
                 {
                     SpotName = t.name,
                     Anchor = t
+                });
+            }
+            // 2.同じLocationのPortalViewを収集して追加
+            var allPortals = Object.FindObjectsByType<PortalView>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var myPortals = allPortals.Where(p => p.MyLocationPoint.Location == _myLocation);
+            foreach (var portal in myPortals)
+            {
+                _spawnPoints.Add(new LocationSpot
+                {
+                    SpotName = $"P_{portal.gameObject.name}",
+                    Anchor = portal.SpawnPointTransform
                 });
             }
 

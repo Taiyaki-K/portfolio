@@ -21,6 +21,6 @@ namespace RECO.MainGameApp
         // ==========================================
         public LocationType StartLocation => _startLocation;
         public GameStateType StartState => _startState;
-        public Vector2 startSpawnPosition => _startSpawnPosition;
+        public Vector2 StartSpawnPosition => _startSpawnPosition;
     }
 }

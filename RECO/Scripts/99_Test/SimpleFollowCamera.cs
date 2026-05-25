@@ -1,6 +1,5 @@
 ﻿// とりあえずPlayerを追うだけのカメラ
 // 後でちゃんとしたCameraSystemを作る時に捨てる用
-
 using UnityEngine;
 
 using RECO.Core;

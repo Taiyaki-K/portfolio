@@ -6,45 +6,48 @@ using Sirenix.OdinInspector;
 using RECO.Core;
 using RECO.Location;
 
-public static class LocationSpotHelper
+namespace RECO.DevTools.Editor
 {
-    /// <summary>
-    /// 開いているシーンから全検索して引数で指定されたLocationにあるSpotをすべて集める
-    /// </summary>
-    public static IEnumerable<ValueDropdownItem<string>> GetSpotsForLocation(LocationType location)
+    public static class LocationSpotHelper
     {
-        var list = new List<ValueDropdownItem<string>>();
-
-        list.Add(new ValueDropdownItem<string>("--- None (指定なし) ---", ""));
-
-        // 重複チェック用のHashSet
-        var spots = new HashSet<string>();
-
-        // シーン内の全ての LocationRoot を取得
-        var roots = Object.FindObjectsByType<LocationSpotRoot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-
-        // 該当するLocationTypeのSpotNameを収集
-        foreach (var root in roots)
+        /// <summary>
+        /// 開いているシーンから全検索して引数で指定されたLocationにあるSpotをすべて集める
+        /// </summary>
+        public static IEnumerable<ValueDropdownItem<string>> GetSpotsForLocation(LocationType location)
         {
-            if (root.LocationType == location)
+            var list = new List<ValueDropdownItem<string>>();
+
+            list.Add(new ValueDropdownItem<string>("--- None (指定なし) ---", ""));
+
+            // 重複チェック用のHashSet
+            var spots = new HashSet<string>();
+
+            // シーン内の全ての LocationRoot を取得
+            var roots = Object.FindObjectsByType<LocationSpotRoot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+
+            // 該当するLocationTypeのSpotNameを収集
+            foreach (var root in roots)
             {
-                foreach (var point in root.SpawnPoints)
+                if (root.LocationType == location)
                 {
-                    if (!string.IsNullOrEmpty(point.SpotName))
+                    foreach (var point in root.SpawnPoints)
                     {
-                        spots.Add(point.SpotName);
+                        if (!string.IsNullOrEmpty(point.SpotName))
+                        {
+                            spots.Add(point.SpotName);
+                        }
                     }
                 }
             }
-        }
 
-        // アルファベット順にソートし、Odin用のItemに変換してリストに追加
-        var sortedSpots = spots.OrderBy(s => s);
-        foreach (var spot in sortedSpots)
-        {
-            list.Add(new ValueDropdownItem<string>(spot, spot));
-        }
+            // アルファベット順にソートし、Odin用のItemに変換してリストに追加
+            var sortedSpots = spots.OrderBy(s => s);
+            foreach (var spot in sortedSpots)
+            {
+                list.Add(new ValueDropdownItem<string>(spot, spot));
+            }
 
-        return list;
+            return list;
+        }
     }
 }

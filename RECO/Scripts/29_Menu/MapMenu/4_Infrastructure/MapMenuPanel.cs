@@ -10,35 +10,42 @@ using VContainer;
 
 namespace RECO.Menu
 {
-    public class MapMenuPanel : SerializedMonoBehaviour
+    public class MapMenuPanel : SerializedMonoBehaviour, IMapMenuView
     {
         // ==========================================
         // フィールド (Fields)
         // ==========================================
-        [Title("Buttons")]
-        [SerializeField] private List<MapMenuButton> _buttons = new(); // 配置済みのロケーションボタン群
-
         [Title("Character Icons")]
         [OdinSerialize, ShowInInspector]
         private Dictionary<CharacterType, Sprite> _characterIconDict = new();
 
-        private Dictionary<LocationType, MapMenuButton> _buttonDict = new();
+        [Title("Buttons")]
+        [SerializeField] private List<MapMenuButton> _buttons = new(); // 配置済みのロケーションボタン群
 
         private MapMenuDataViewModel _viewModel;
-        private IPublisher<FastTravelRequestEvent> _publisher;
+
+        private Subject<LocationType> _onRequestFastTravel;
+        private Dictionary<LocationType, MapMenuButton> _buttonDict = new();
+
+        // ==========================================
+        // プロパティ (Properties)
+        // ==========================================
+        public Observable<LocationType> OnRequestFastTravel => _onRequestFastTravel;
 
         // ==========================================
         // メソッド (Methods)
         // ==========================================
         [Inject]
-        public void Construct(MapMenuDataViewModel viewModel, IPublisher<FastTravelRequestEvent> publisher)
+        public void Construct(MapMenuDataViewModel viewModel)
         {
             _viewModel = viewModel;
-            _publisher = publisher;
         }
 
         private void Awake()
         {
+            _onRequestFastTravel = new Subject<LocationType>()
+                .AddTo(this);
+
             foreach (var button in _buttons)
             {
                 if (button != null)
@@ -57,8 +64,8 @@ namespace RECO.Menu
             foreach (var btn in _buttonDict.Values)
             {
                 btn.OnClickAsObservable()
-                   .Subscribe(_ => _publisher.Publish(new FastTravelRequestEvent(btn.Location)))
-                   .AddTo(this);
+                    .Subscribe(_ => _onRequestFastTravel.OnNext(btn.Location))
+                    .AddTo(this);
             }
         }
 
@@ -91,6 +98,16 @@ namespace RECO.Menu
                     button.UpdateCharacterIcons(spriteList);
                 }
             }
+        }
+
+        /// <summary>
+        /// FastTravelのエラーメッセージ表示
+        /// </summary>
+        /// <param name="message"></param>
+        public void ShowToast(string message)
+        {
+            // TODO: UIのポップアップ表示等ができたらここに書く
+            Debug.LogWarning($"[MapMenuPanel] ワープ失敗: {message}");
         }
 
         // ==========================================

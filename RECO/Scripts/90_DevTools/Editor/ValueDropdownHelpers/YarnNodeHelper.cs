@@ -4,43 +4,46 @@ using Sirenix.OdinInspector;
 using Yarn.Unity;
 using RECO.Core;
 
-public static class YarnNodeHelper
+namespace RECO.DevTools.Editor
 {
-    public static IEnumerable<ValueDropdownItem<string>> GetAllNodeNames()
+    public static class YarnNodeHelper
     {
-        var list = new List<ValueDropdownItem<string>>();
-
-        // デフォルト（指定なし）の選択肢を追加
-        list.Add(new ValueDropdownItem<string>("--- None (指定なし) ---", ""));
-
-        // Assets内のYarnProjectをすべて取得
-        var projects = EditorAssetUtility.FindAndLoadAssets<YarnProject>();
-
-        // 単一チェック
-        if (projects.Count == 0)
+        public static IEnumerable<ValueDropdownItem<string>> GetAllNodeNames()
         {
-            list.Add(new ValueDropdownItem<string>("Error: YarnProjectが存在しません", ""));
-            return list;
-        }
-        else if (projects.Count >= 2)
-        {
-            list.Add(new ValueDropdownItem<string>("Error: YarnProjectが複数存在します", ""));
-            return list;
-        }
+            var list = new List<ValueDropdownItem<string>>();
 
-        var project = projects[0];
+            // デフォルト（指定なし）の選択肢を追加
+            list.Add(new ValueDropdownItem<string>("--- None (指定なし) ---", ""));
 
-        if (project != null && project.Program != null)
-        {
-            // ノード名のリストを取得してソート
-            var nodes = project.NodeNames.OrderBy(n => n);
+            // Assets内のYarnProjectをすべて取得
+            var projects = EditorAssetUtility.FindAndLoadAssets<YarnProject>();
 
-            foreach (var node in nodes)
+            // 単一チェック
+            if (projects.Count == 0)
             {
-                list.Add(new ValueDropdownItem<string>(node, node));
+                list.Add(new ValueDropdownItem<string>("Error: YarnProjectが存在しません", ""));
+                return list;
             }
-        }
+            else if (projects.Count >= 2)
+            {
+                list.Add(new ValueDropdownItem<string>("Error: YarnProjectが複数存在します", ""));
+                return list;
+            }
 
-        return list;
+            var project = projects[0];
+
+            if (project != null && project.Program != null)
+            {
+                // ノード名のリストを取得してソート
+                var nodes = project.NodeNames.OrderBy(n => n);
+
+                foreach (var node in nodes)
+                {
+                    list.Add(new ValueDropdownItem<string>(node, node));
+                }
+            }
+
+            return list;
+        }
     }
 }

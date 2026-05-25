@@ -23,6 +23,7 @@ namespace RECO.Location
         // プロパティ (Properties)
         // ==========================================
         public LocationPoint MyLocationPoint => new LocationPoint(_myLocation, _spawnPoint.position, _spawnPoint.up);
+        public Transform SpawnPointTransform => _spawnPoint; // SpotName用
         public Observable<PortalView> OnEnterPortal => _onEnterPortal;
 
         // ==========================================

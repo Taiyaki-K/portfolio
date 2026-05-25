@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿using MessagePipe;
+using RECO.Menu;
+using UnityEngine;
 using VContainer;
 using VContainer.Unity;
 
@@ -10,9 +12,10 @@ namespace RECO.MenuUseCase
         {
             // ViewModel構築用のUseCase
             builder.RegisterEntryPoint<MapMenuDataBinder>(Lifetime.Singleton);
-            
+
             // Warpイベント発行などの実処理を行うUseCase
-            builder.RegisterEntryPoint<MapMenuExecutor>(Lifetime.Singleton);
+            var options = builder.RegisterMessagePipe();
+            builder.RegisterRequestHandler<FastTravelRequest, FastTravelResponse, MapMenuExecutor>(options);
         }
     }
 }

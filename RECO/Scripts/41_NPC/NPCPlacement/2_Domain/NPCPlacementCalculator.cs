@@ -1,4 +1,4 @@
-﻿using R3;
+using R3;
 using RECO.Condition;
 using RECO.Core;
 using System.Collections.Generic;
@@ -67,8 +67,13 @@ namespace RECO.NPC
             {
                 if (!IsEventActive(scenario)) continue;
 
+                // 有効なNPCのみを抽出（PlayerやNoneを除外）
+                var validOverrides = scenario.Overrides
+                    .Where(e => e.CharacterType != CharacterType.None && e.CharacterType != CharacterType.Player)
+                    .ToList();
+
                 // このイベントで使いたい「部屋（Location）」のリストを重複なしで抽出
-                var requiredLocations = scenario.Overrides
+                var requiredLocations = validOverrides
                     .Select(e => e.PlacementInfo.Location)
                     .Where(loc => loc != LocationType.None)
                     .Distinct();
@@ -77,7 +82,7 @@ namespace RECO.NPC
                 bool canExecuteEvent = true;
 
                 // キャラ被りがあるか？
-                foreach (NPCOverrideEntry entry in scenario.Overrides)
+                foreach (NPCOverrideEntry entry in validOverrides)
                 {
                     if (processedChars.Contains(entry.CharacterType))
                     {
@@ -102,7 +107,7 @@ namespace RECO.NPC
                 if (!canExecuteEvent) continue;
 
                 // 全て空いているなら、全員の配置を確定し、部屋を一括で占有する
-                foreach (NPCOverrideEntry entry in scenario.Overrides)
+                foreach (NPCOverrideEntry entry in validOverrides)
                 {
                     _placementModel.SetBasePlacement(entry.CharacterType, entry.PlacementInfo);
                     processedChars.Add(entry.CharacterType);
@@ -127,6 +132,9 @@ namespace RECO.NPC
             // --- Step A: 確定配置 (Layer 3) ---
             foreach (NPCScheduleData data in _dataRegistry.Schedules)
             {
+                // NPC以外のデータ（PlayerやNone）が誤って登録されている場合はスキップ
+                if (data.CharacterType == CharacterType.None || data.CharacterType == CharacterType.Player) continue;
+
                 if (processedChars.Contains(data.CharacterType)) continue;
 
                 bool isConditionMatched = false;
