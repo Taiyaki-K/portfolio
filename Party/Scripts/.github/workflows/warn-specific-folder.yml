@@ -1,0 +1,74 @@
+name: Warn on Specific Folder Changes
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      # ☑️監視したいフォルダのパスを指定（以下とも一致させる）
+      - 'ProjectSettings/**'
+      - 'Packages/manifest.json'
+      - 'Packages/packages-lock.json'
+      
+      # その他基盤
+      - 'Assets/_Project/AppCore/**'
+      - 'Assets/_Project/CommonAssets/**'
+
+      # プロジェクト共通の設定・外部アセット
+      - 'Assets/Settings/**'
+      - 'Assets/Resources/**'
+      - 'Assets/ExternalTools/**'
+      - 'Assets/Plugins/**'
+
+jobs:
+  warn-reviewer:
+    if: github.event.pull_request.draft == false # draft状態のときはスキップ
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+
+    steps:
+      - name: Leave a warning comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number
+            });
+            
+            // ☑️完全一致
+            const exactMatches = [
+              'Packages/manifest.json',
+              'Packages/packages-lock.json'
+            ];
+
+            // ☑️そのフォルダ以下のすべてを含めたいプレフィックス（前方一致）
+            const prefixMatches = [
+              'ProjectSettings/',
+              'Assets/_Project/AppCore/',
+              'Assets/_Project/CommonAssets/',
+              'Assets/Settings/',
+              'Assets/Resources/',
+              'Assets/ExternalTools/',
+              'Assets/Plugins/'
+            ];
+
+            const changedTargetFiles = files
+              .map(f => f.filename)
+              .filter(name => 
+                exactMatches.includes(name) || 
+                prefixMatches.some(prefix => name.startsWith(prefix))
+              );
+            
+            if (changedTargetFiles.length === 0) return;
+            
+            const fileList = changedTargetFiles.map(name => `- \`${name}\``).join('\n');
+            const message = `⚠️ **警告:** 重要な設定・基盤コードに変更が含まれています。\n予期せぬ影響がないか、Taiyakiに確認を取ってください。\n\n**【変更された重要ファイル】**\n${fileList}`;
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: message
+            });

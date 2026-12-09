@@ -1,0 +1,23 @@
+name: Unity Meta File Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+
+jobs:
+  meta-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout This Repository
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+          lfs: false
+
+      - name: Meta File Check (github-hosted ubuntu-latest)
+        uses: DeNA/unity-meta-check@v3
+        with:
+          ignore_dangling: true # 空フォルダ等による孤立した.metaをエラーにしない
